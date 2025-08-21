@@ -1,0 +1,113 @@
+﻿@page "/"
+@model BibleApp.Pages.IndexModel
+@{
+    ViewData["Title"] = "Bible Verse Finder";
+}
+
+<div class="card">
+    <h1>Find a Bible verse</h1>
+    <p class="lead">Type a reference like <strong>John 3:16</strong>, <strong>Psalm 23</strong>, or a range like <strong>John 1:1–5</strong>.</p>
+
+    <form method="get" class="form" id="verseForm">
+        <div class="form-row">
+            <input class="input" type="text" name="reference" id="refInput"
+                   value="@Model.Reference" placeholder="e.g. John 3:16" required />
+
+            <select class="select" name="translation" aria-label="Translation">
+                @foreach (var t in Model.Translations)
+                {
+                    <option value="@t.id" selected="@(Model.Translation?.Equals(t.id, StringComparison.OrdinalIgnoreCase) == true)">
+                        @t.label
+                    </option>
+                }
+            </select>
+
+            <button class="btn" type="submit" id="submitBtn">Search</button>
+            <button class="btn secondary" type="button" id="clearBtn" title="Clear">Clear</button>
+        </div>
+
+        <div class="helper">
+            <span class="chip" data-example="John 3:16">John 3:16</span>
+            <span class="chip" data-example="Psalm 23">Psalm 23</span>
+            <span class="chip" data-example="Genesis 1:1-5">Genesis 1:1–5</span>
+            <span class="chip" data-example="Romans 8:28">Romans 8:28</span>
+        </div>
+    </form>
+
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="error">@Model.Error</div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.VerseText))
+    {
+        <div class="result" id="result">
+            <h2>@Model.Reference</h2>
+            <p>@Model.VerseText</p>
+            <div class="tools">
+                <span class="badge">@Model.TranslationName (@Model.TranslationId)</span>
+                <button class="btn secondary" type="button" id="copyBtn">Copy</button>
+                <button class="btn secondary" type="button" id="shareBtn">Share link</button>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+          const refInput = document.getElementById('refInput');
+          const submitBtn = document.getElementById('submitBtn');
+          const clearBtn = document.getElementById('clearBtn');
+          const form = document.getElementById('verseForm');
+
+          // Example chips
+          document.querySelectorAll('.chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+              refInput.value = chip.getAttribute('data-example');
+              form.submit();
+            });
+          });
+
+          // Clear
+          clearBtn.addEventListener('click', () => {
+            refInput.value = '';
+            refInput.focus();
+          });
+
+          // Subtle loading state
+          form.addEventListener('submit', () => {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Searching...';
+          });
+
+          // Copy verse text
+          const copyBtn = document.getElementById('copyBtn');
+          if (copyBtn) {
+            copyBtn.addEventListener('click', async () => {
+              const result = document.getElementById('result');
+              if (!result) return;
+              const text = result.innerText.trim();
+              try {
+                await navigator.clipboard.writeText(text);
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => copyBtn.textContent = 'Copy', 1200);
+              } catch { alert('Copy failed.'); }
+            });
+          }
+
+          // Shareable link (keeps current querystring)
+          const shareBtn = document.getElementById('shareBtn');
+          if (shareBtn) {
+            shareBtn.addEventListener('click', async () => {
+              const url = window.location.href;
+              try {
+                await navigator.clipboard.writeText(url);
+                shareBtn.textContent = 'Link copied!';
+                setTimeout(() => shareBtn.textContent = 'Share link', 1200);
+              } catch { alert(url); }
+            });
+          }
+        })();
+    </script>
+}

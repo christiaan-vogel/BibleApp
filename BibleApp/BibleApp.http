@@ -1,0 +1,6 @@
+@BibleApp_HostAddress = http://localhost:5098
+
+GET {{BibleApp_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

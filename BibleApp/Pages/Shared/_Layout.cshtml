@@ -1,0 +1,37 @@
+﻿@{
+    var title = ViewData["Title"] as string ?? "BibleApp";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+
+</head>
+<body>
+    <main class="page">
+        <header class="header">
+            <div class="brand">📖 BibleApp</div>
+            <nav class="nav">
+                <a href="/" class="nav-link">Home</a>
+                <a href="https://bible-api.com/" class="nav-link" target="_blank" rel="noopener">API</a>
+            </nav>
+        </header>
+
+        <section class="content">
+            @RenderBody()
+        </section>
+
+        <footer class="footer">
+            <small>Powered by <a href="https://bible-api.com/" target="_blank" rel="noopener">bible-api.com</a></small>
+        </footer>
+    </main>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
